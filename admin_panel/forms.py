@@ -1,6 +1,7 @@
 import datetime
 
 from django import forms
+from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 
 from accounts.forms import TailwindFormMixin
@@ -39,6 +40,12 @@ class AdminUserForm(TailwindFormMixin, forms.ModelForm):
         if not full_name:
             raise forms.ValidationError("Full name is required.")
         return full_name
+
+    def clean_new_password(self):
+        pw = self.cleaned_data.get("new_password")
+        if pw:
+            validate_password(pw, user=self.instance)
+        return pw
 
     def clean(self):
         cleaned = super().clean()

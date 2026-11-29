@@ -1,6 +1,7 @@
 from urllib.parse import urlencode
 
 from django.contrib import messages
+from django.db import IntegrityError, transaction
 from django.db.models import Count, ProtectedError, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -115,6 +116,9 @@ def user_edit(request, user_id):
             if target.pk == request.user.pk and not form.cleaned_data.get("is_active", True):
                 form.add_error("is_active", "You cannot deactivate your own account.")
                 messages.error(request, "You cannot deactivate your own account.")
+            elif target.pk == request.user.pk and form.cleaned_data.get("role") != User.Role.ADMIN:
+                form.add_error("role", "You cannot remove your own Administrator role.")
+                messages.error(request, "You cannot remove your own Administrator role.")
             else:
                 form.save()
                 messages.success(request, f"Updated {target.full_name}.")
@@ -361,12 +365,20 @@ def department_list(request):
         instance = get_object_or_404(Department, pk=int(post_edit_id)) if post_edit_id.isdigit() else None
         form = DepartmentForm(request.POST, instance=instance)
         if form.is_valid():
-            dept = form.save()
-            action = "Updated" if instance else "Added"
-            messages.success(request, f"{action} department “{dept.name}”.")
-            return redirect("admin_panel:department_list")
-        edit_obj = instance
-        messages.error(request, "Please correct the department name.")
+            try:
+                with transaction.atomic():
+                    dept = form.save()
+            except IntegrityError:
+                form.add_error("name", "A department with this name already exists.")
+                edit_obj = instance
+                messages.error(request, "A department with this name already exists.")
+            else:
+                action = "Updated" if instance else "Added"
+                messages.success(request, f"{action} department “{dept.name}”.")
+                return redirect("admin_panel:department_list")
+        else:
+            edit_obj = instance
+            messages.error(request, "Please correct the department name.")
     else:
         form = DepartmentForm(instance=edit_obj)
 
@@ -407,12 +419,20 @@ def type_list(request):
         )
         form = AppointmentTypeForm(request.POST, instance=instance)
         if form.is_valid():
-            atype = form.save()
-            action = "Updated" if instance else "Added"
-            messages.success(request, f"{action} appointment type “{atype.type_name}”.")
-            return redirect("admin_panel:type_list")
-        edit_obj = instance
-        messages.error(request, "Please correct the appointment type name.")
+            try:
+                with transaction.atomic():
+                    atype = form.save()
+            except IntegrityError:
+                form.add_error("type_name", "An appointment type with this name already exists.")
+                edit_obj = instance
+                messages.error(request, "An appointment type with this name already exists.")
+            else:
+                action = "Updated" if instance else "Added"
+                messages.success(request, f"{action} appointment type “{atype.type_name}”.")
+                return redirect("admin_panel:type_list")
+        else:
+            edit_obj = instance
+            messages.error(request, "Please correct the appointment type name.")
     else:
         form = AppointmentTypeForm(instance=edit_obj)
 

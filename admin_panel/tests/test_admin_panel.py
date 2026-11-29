@@ -168,3 +168,82 @@ class AdminPanelTests(TestCase):
         )
         self.assertContains(r_del_type, "Cannot delete")
         self.assertTrue(AppointmentType.objects.filter(pk=self.t.pk).exists())
+
+    # ---- Hardening Guards ----
+    def test_admin_cannot_demote_own_role(self):
+        self.client.force_login(self.admin)
+        r = self.client.post(
+            reverse("admin_panel:user_edit", args=[self.admin.pk]),
+            {
+                "email": self.admin.email,
+                "full_name": self.admin.full_name,
+                "role": User.Role.STUDENT,
+                "department": "",
+                "is_active": "on",
+                "new_password": "",
+            },
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "You cannot remove your own Administrator role.")
+        self.admin.refresh_from_db()
+        self.assertEqual(self.admin.role, User.Role.ADMIN)
+
+    def test_admin_user_form_rejects_weak_password(self):
+        dept = Department.objects.first()
+        self.client.force_login(self.admin)
+        r_create = self.client.post(
+            reverse("admin_panel:user_create"),
+            {
+                "email": "weak@university.edu",
+                "full_name": "Weak Pass",
+                "role": User.Role.STUDENT,
+                "department": dept.pk,
+                "is_active": "on",
+                "new_password": "123",
+            },
+        )
+        self.assertEqual(r_create.status_code, 200)
+        self.assertFalse(User.objects.filter(email="weak@university.edu").exists())
+
+        r_edit = self.client.post(
+            reverse("admin_panel:user_edit", args=[self.s.pk]),
+            {
+                "email": self.s.email,
+                "full_name": self.s.full_name,
+                "role": self.s.role,
+                "department": "",
+                "is_active": "on",
+                "new_password": "123",
+            },
+        )
+        self.assertEqual(r_edit.status_code, 200)
+        self.s.refresh_from_db()
+        self.assertFalse(self.s.check_password("123"))
+
+    def test_admin_post_only_endpoints_reject_get(self):
+        slot = future_slot(self.f)
+        appt = services.book_appointment(self.s, slot, self.t, "Check")
+        dept = Department.objects.first()
+        self.client.force_login(self.admin)
+        for url in (
+            reverse("admin_panel:user_toggle_active", args=[self.s.pk]),
+            reverse("admin_panel:appointment_status", args=[appt.pk]),
+            reverse("admin_panel:slot_delete", args=[slot.pk]),
+            reverse("admin_panel:department_delete", args=[dept.pk]),
+            reverse("admin_panel:type_delete", args=[self.t.pk]),
+        ):
+            self.assertEqual(self.client.get(url).status_code, 405, url)
+
+    def test_admin_nonexistent_ids_return_404(self):
+        self.client.force_login(self.admin)
+        for method, url in (
+            ("get", reverse("admin_panel:user_edit", args=[999999])),
+            ("post", reverse("admin_panel:user_toggle_active", args=[999999])),
+            ("get", reverse("admin_panel:appointment_detail", args=[999999])),
+            ("post", reverse("admin_panel:appointment_status", args=[999999])),
+            ("get", reverse("admin_panel:slot_edit", args=[999999])),
+            ("post", reverse("admin_panel:slot_delete", args=[999999])),
+            ("post", reverse("admin_panel:department_delete", args=[999999])),
+            ("post", reverse("admin_panel:type_delete", args=[999999])),
+        ):
+            self.assertEqual(getattr(self.client, method)(url).status_code, 404, url)
