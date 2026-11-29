@@ -138,3 +138,28 @@ class AccountTests(TestCase):
             {"username": "  ALICE@X.COM ", "password": "S3cure-pass-99"},
         )
         self.assertEqual(r.status_code, 302)
+
+    def test_inactive_user_cannot_login(self):
+        User.objects.create_user(
+            "inactive@x.com", "S3cure-pass-99", full_name="Inactive", is_active=False
+        )
+        r = self.client.post(
+            reverse("accounts:login"),
+            {"username": "inactive@x.com", "password": "S3cure-pass-99"},
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertFalse(r.wsgi_request.user.is_authenticated)
+
+    def test_authenticated_user_redirected_from_login_and_register(self):
+        u = User.objects.create_user("alice@x.com", "S3cure-pass-99", full_name="Alice")
+        self.client.force_login(u)
+        self.assertRedirects(
+            self.client.get(reverse("accounts:login")),
+            reverse("scheduling:dashboard"),
+            fetch_redirect_response=False,
+        )
+        self.assertRedirects(
+            self.client.get(reverse("accounts:register")),
+            reverse("scheduling:dashboard"),
+            fetch_redirect_response=False,
+        )
