@@ -3,3 +3,5 @@ psycopg[binary]>=3.2
 dj-database-url>=2.3
 python-dotenv>=1.0
 tzdata>=2024.1
+gunicorn>=23.0
+whitenoise>=6.8

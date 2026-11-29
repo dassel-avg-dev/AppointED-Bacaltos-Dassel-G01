@@ -290,3 +290,14 @@ class CoreHardeningTests(TestCase):
         self.assertRedirects(r, "/accounts/login/")
         self.assertTrue(r.cookies["theme"]["httponly"])
         self.assertEqual(r.cookies["theme"]["samesite"], "Lax")
+
+    def test_whitenoise_and_static_root_configured(self):
+        from django.conf import settings
+
+        self.assertIn("whitenoise.middleware.WhiteNoiseMiddleware", settings.MIDDLEWARE)
+        self.assertEqual(
+            settings.MIDDLEWARE.index("whitenoise.middleware.WhiteNoiseMiddleware"),
+            settings.MIDDLEWARE.index("django.middleware.security.SecurityMiddleware") + 1,
+        )
+        self.assertTrue(settings.STATIC_ROOT)
+        self.assertIn("whitenoise", settings.STORAGES["staticfiles"]["BACKEND"])
