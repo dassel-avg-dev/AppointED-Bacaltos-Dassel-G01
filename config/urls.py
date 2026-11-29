@@ -16,6 +16,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("panel/", include("admin_panel.urls")),
     path("theme/", views.set_theme, name="set_theme"),
+    path("health/", views.health_check, name="health_check"),
     path("accounts/", include("accounts.urls")),
     path("", include("scheduling.urls")),
 ]
