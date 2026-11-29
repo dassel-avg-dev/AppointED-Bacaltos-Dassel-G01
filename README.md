@@ -50,3 +50,10 @@ Run a specific test module (e.g., core hardening or admin panel tests):
 python manage.py test scheduling.tests.test_hardening
 python manage.py test admin_panel.tests.test_admin_panel
 ```
+
+## Deployment (Supabase + Render)
+
+1. **Database (Supabase)**: Copy the **Session pooler** URI (port `5432`, ending in `?sslmode=require`; do not use the Transaction pooler on port `6543` for migrations).
+2. **Web Service (Render)**: Create a **Blueprint** from this repository using `render.yaml` (runs `collectstatic`, `migrate`, and `gunicorn config.wsgi:application`).
+3. **Environment variables**: Set `DATABASE_URL` in Render; `SECRET_KEY` is generated automatically, and `DEBUG=False` + `SECURE_HTTPS=True` enable SSL redirect, `Secure` cookies, HSTS, and proxy SSL detection.
+4. **Static files & Admin**: Static assets (`static/css/appointed.css`, admin CSS, SVG logos) are served by WhiteNoise. Create the initial admin account via Render Shell (`python manage.py createsuperuser`).

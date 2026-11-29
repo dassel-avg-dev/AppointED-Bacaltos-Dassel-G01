@@ -247,3 +247,24 @@ class AdminPanelTests(TestCase):
             ("post", reverse("admin_panel:type_delete", args=[999999])),
         ):
             self.assertEqual(getattr(self.client, method)(url).status_code, 404, url)
+
+    def test_admin_catalog_rejects_duplicate_names(self):
+        self.client.force_login(self.admin)
+        existing_dept = Department.objects.first()
+        dept_count = Department.objects.count()
+        r_dept = self.client.post(
+            reverse("admin_panel:department_list"),
+            {"name": existing_dept.name.upper()},
+        )
+        self.assertEqual(r_dept.status_code, 200)
+        self.assertContains(r_dept, "already exists")
+        self.assertEqual(Department.objects.count(), dept_count)
+
+        type_count = AppointmentType.objects.count()
+        r_type = self.client.post(
+            reverse("admin_panel:type_list"),
+            {"type_name": self.t.type_name.upper()},
+        )
+        self.assertEqual(r_type.status_code, 200)
+        self.assertContains(r_type, "already exists")
+        self.assertEqual(AppointmentType.objects.count(), type_count)
