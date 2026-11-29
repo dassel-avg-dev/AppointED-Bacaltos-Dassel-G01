@@ -163,3 +163,21 @@ class AccountTests(TestCase):
             reverse("scheduling:dashboard"),
             fetch_redirect_response=False,
         )
+
+    def test_auth_pages_omit_fake_conversation_and_use_bottom_footer(self):
+        for url_name in ("accounts:login", "accounts:register"):
+            resp = self.client.get(reverse(url_name))
+            self.assertEqual(resp.status_code, 200)
+            self.assertNotContains(resp, "YOUR NEXT CONVERSATION")
+            self.assertNotContains(resp, "Friday, 27 November")
+            self.assertContains(resp, "HOW IT WORKS")
+            self.assertContains(resp, "Browse open slots")
+            self.assertContains(resp, "Send a request")
+            self.assertContains(resp, "Track every update")
+            self.assertContains(resp, '<footer class="auth-footer">')
+
+    def test_register_preselects_role_from_query_param(self):
+        r_fac = self.client.get(f"{reverse('accounts:register')}?role=FACULTY")
+        self.assertContains(r_fac, 'value="FACULTY" class="sr-only"\n                      checked')
+        r_stu = self.client.get(f"{reverse('accounts:register')}?role=STUDENT")
+        self.assertContains(r_stu, 'value="STUDENT" class="sr-only"\n                      checked')

@@ -18,5 +18,6 @@ urlpatterns = [
     path("theme/", views.set_theme, name="set_theme"),
     path("health/", views.health_check, name="health_check"),
     path("accounts/", include("accounts.urls")),
+    path("", views.landing, name="landing"),
     path("", include("scheduling.urls")),
 ]

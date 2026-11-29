@@ -54,7 +54,7 @@
         <h2 class="section-title">Upcoming appointments</h2>
         <p class="section-sub">Active requests and confirmed sessions</p>
       </div>
-      <a href="{% url 'scheduling:appointment_list' %}" class="btn btn-soft">View all history →</a>
+      <a href="{% url 'scheduling:appointment_list' %}" class="btn btn-soft">View all history</a>
     </div>
     <div class="stack-12">
       {% for a in appointments %}
@@ -78,7 +78,7 @@
     <p class="page-kicker">YOUR SCHEDULE IS OPEN</p>
     <h2 class="font-serif" style="font-size:33px;margin:0;">Let’s make a connection.</h2>
     <p class="page-subtitle" style="font-size:14px;">You don’t have any active appointments yet. Explore faculty availability and book your first conversation.</p>
-    <div><a href="{% url 'scheduling:faculty_directory' %}" class="btn btn-primary">Browse Faculty Directory &nbsp;→</a></div>
+    <div><a href="{% url 'scheduling:faculty_directory' %}" class="btn btn-primary">Browse Faculty Directory</a></div>
     <p class="field-help">Real-time open slots &nbsp;·&nbsp; No walk-in guesswork</p>
   </section>
 {% endif %}
