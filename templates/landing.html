@@ -1,0 +1,460 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}AppointED · Campus Consultations{% endblock %}
+{% block shell %}
+<div class="lp-page">
+  <header class="lp-nav">
+    <div class="lp-container lp-nav-inner">
+      <a href="{% url 'landing' %}" class="lp-brand">
+        <img src="{% if theme == 'dark' %}{% static 'img/logo-mark-inverse.svg' %}{% else %}{% static 'img/logo-mark.svg' %}{% endif %}" alt="" class="lp-brand-mark">
+        <span class="lp-brand-name">AppointED</span>
+      </a>
+
+      <nav class="lp-nav-links" aria-label="Landing sections">
+        <a href="#how-it-works" class="lp-nav-link">How it works</a>
+        <a href="#for-students" class="lp-nav-link">For students</a>
+        <a href="#for-faculty" class="lp-nav-link">For faculty</a>
+        <a href="#faqs" class="lp-nav-link">FAQs</a>
+      </nav>
+
+      <div class="lp-nav-actions">
+        <form method="post" action="{% url 'set_theme' %}" class="lp-theme-form">{% csrf_token %}
+          <input type="hidden" name="next" value="/">
+          {% if theme == 'dark' %}
+            <button type="submit" name="theme" value="light" class="lp-theme-pill is-dark" title="Switch to light mode" aria-label="Switch to light mode">
+              <span class="lp-theme-icon">{% icon "sun" "w-4 h-4" %}</span>
+              <span class="lp-theme-icon is-active">{% icon "moon" "w-4 h-4" %}</span>
+            </button>
+          {% else %}
+            <button type="submit" name="theme" value="dark" class="lp-theme-pill is-light" title="Switch to dark mode" aria-label="Switch to dark mode">
+              <span class="lp-theme-icon is-active">{% icon "sun" "w-4 h-4" %}</span>
+              <span class="lp-theme-icon">{% icon "moon" "w-4 h-4" %}</span>
+            </button>
+          {% endif %}
+        </form>
+
+        <a href="{% url 'accounts:login' %}" class="lp-nav-signin lp-desktop-only">Sign in</a>
+        <a href="{% url 'accounts:register' %}" class="lp-btn lp-btn-primary lp-desktop-only">Create account</a>
+        <a href="{% url 'accounts:login' %}" class="lp-nav-signin lp-mobile-only">Sign in</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {# 2. Hero #}
+    <section class="lp-hero">
+      <div class="lp-container lp-hero-grid">
+        <div class="lp-hero-story">
+          <span class="lp-pill-kicker">CAMPUS CONNECTIONS, SIMPLIFIED</span>
+          <h1 class="lp-hero-title">Less waiting.<br>More meaningful<br>conversations.</h1>
+          <p class="lp-hero-lead">Find open consultation hours, request an appointment, and know exactly where things stand. Your campus, on the same page.</p>
+          <div class="lp-cta-row">
+            <a href="{% url 'accounts:register' %}" class="lp-btn lp-btn-primary">Get started</a>
+            <a href="#how-it-works" class="lp-btn lp-btn-soft">See how it works</a>
+          </div>
+          <p class="lp-hero-note">For students and faculty. Built around your time.</p>
+        </div>
+
+        <div class="lp-hero-showcase">
+          <div>
+            <p class="lp-showcase-kicker">A BETTER WAY TO MEET</p>
+            <h2 class="lp-showcase-title">Live availability preview</h2>
+          </div>
+
+          <div class="lp-preview-panel">
+            <div class="lp-preview-head">
+              <div>
+                <p class="lp-preview-faculty">Dr. Elena Reyes</p>
+                <p class="lp-preview-dept">College of Computer Studies</p>
+              </div>
+              <span class="pill pill-approved"><span class="pill-dot"></span>Open slots</span>
+            </div>
+
+            <div class="lp-day-bar">
+              <span class="lp-day-label">SAMPLE SCHEDULE</span>
+              <span class="lp-day-dur">30 min</span>
+            </div>
+
+            <div class="lp-slot-pills" aria-hidden="true">
+              <span class="lp-slot-pill is-selected">09:00 AM</span>
+              <span class="lp-slot-pill">10:00 AM</span>
+              <span class="lp-slot-pill">01:00 PM</span>
+            </div>
+
+            <div class="lp-slot-summary">
+              <p class="lp-slot-summary-title">Consultation</p>
+              <p class="lp-slot-summary-sub">09:00–09:30 AM · Philippine time (UTC+08:00)</p>
+            </div>
+
+            <a href="{% url 'accounts:register' %}" class="lp-btn lp-btn-primary">Book this slot</a>
+            <p class="lp-preview-footnote">Requests start as Pending until faculty approves.</p>
+          </div>
+
+          <p class="lp-showcase-promise">Real availability. Clear next steps.</p>
+        </div>
+      </div>
+    </section>
+
+    {# 3. Campus Departments #}
+    <section class="lp-depts" aria-label="Campus departments">
+      <div class="lp-container lp-depts-inner">
+        <div class="lp-depts-heading">
+          <p class="lp-depts-kicker">ONE CAMPUS.</p>
+          <p class="lp-depts-title">Every conversation.</p>
+        </div>
+        <div class="lp-depts-list">
+          {% for dept in departments %}
+            <span class="lp-dept-name">{{ dept }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {# 4. How It Works #}
+    <section id="how-it-works" class="lp-section lp-section-surface">
+      <div class="lp-container lp-stack-40">
+        <div class="lp-section-head">
+          <p class="lp-kicker">HOW IT WORKS</p>
+          <h2 class="lp-h2">A clearer path from question<br>to conversation.</h2>
+        </div>
+
+        <div class="lp-steps-grid">
+          <article class="lp-step-card">
+            <p class="lp-step-num">01</p>
+            <h3 class="lp-step-title">Find your faculty</h3>
+            <p class="lp-step-copy">Search by name or email and filter by department to find the right person.</p>
+          </article>
+          <article class="lp-step-card">
+            <p class="lp-step-num">02</p>
+            <h3 class="lp-step-title">Choose an open time</h3>
+            <p class="lp-step-copy">Browse real-time availability and select a future slot that works for you.</p>
+          </article>
+          <article class="lp-step-card">
+            <p class="lp-step-num">03</p>
+            <h3 class="lp-step-title">Request. Then stay in the loop.</h3>
+            <p class="lp-step-copy">Share your purpose, send a request, and follow every status change.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    {# 5. For Students #}
+    <section id="for-students" class="lp-section lp-section-alt">
+      <div class="lp-container lp-split-grid">
+        <div class="lp-dir-showcase">
+          <div class="lp-dir-card">
+            <p class="lp-dir-title">Faculty Directory</p>
+            <div class="lp-dir-input">Search by name or email</div>
+            <div class="lp-dir-select">
+              <span>College of Computer Studies</span>
+              <span aria-hidden="true">⌄</span>
+            </div>
+
+            <div class="lp-dir-row">
+              <p class="lp-dir-row-name">Dr. Elena Reyes</p>
+              <div class="lp-dir-row-actions">
+                <span class="pill pill-approved"><span class="pill-dot"></span>4 open slots</span>
+                <a href="{% url 'accounts:register' %}?role=STUDENT" class="lp-btn lp-btn-soft lp-btn-compact">View schedule</a>
+              </div>
+            </div>
+
+            <div class="lp-dir-row">
+              <p class="lp-dir-row-name">Prof. Luis Torres</p>
+              <div class="lp-dir-row-actions">
+                <span class="pill pill-approved"><span class="pill-dot"></span>2 open slots</span>
+                <a href="{% url 'accounts:register' %}?role=STUDENT" class="lp-btn lp-btn-soft lp-btn-compact">View schedule</a>
+              </div>
+            </div>
+          </div>
+          <p class="lp-caption-kicker">FIND A PERSON. FIND A TIME.</p>
+        </div>
+
+        <div class="lp-benefits-col">
+          <div class="lp-section-head">
+            <p class="lp-kicker">FOR STUDENTS</p>
+            <h2 class="lp-h2">Your questions deserve<br>a clear next step.</h2>
+          </div>
+          <p class="lp-body-lead">Spend less time waiting outside an office, and more time preparing for a conversation that matters.</p>
+
+          <ul class="lp-check-list">
+            <li>
+              <p class="lp-check-title">✓ &nbsp;Find the right person</p>
+              <p class="lp-check-desc">Browse faculty across colleges and university offices.</p>
+            </li>
+            <li>
+              <p class="lp-check-title">✓ &nbsp;Make your purpose clear</p>
+              <p class="lp-check-desc">Choose an appointment type and tell faculty what you need.</p>
+            </li>
+            <li>
+              <p class="lp-check-title">✓ &nbsp;Keep your plans in view</p>
+              <p class="lp-check-desc">Track active requests and cancel when your plans change.</p>
+            </li>
+          </ul>
+
+          <div>
+            <a href="{% url 'accounts:register' %}?role=STUDENT" class="lp-btn lp-btn-primary">I’m a student</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {# 6. For Faculty #}
+    <section id="for-faculty" class="lp-section lp-section-surface">
+      <div class="lp-container lp-split-grid">
+        <div class="lp-benefits-col">
+          <div class="lp-section-head">
+            <p class="lp-kicker">FOR FACULTY</p>
+            <h2 class="lp-h2">Office hours, without<br>the guesswork.</h2>
+          </div>
+          <p class="lp-body-lead">Publish the time you can offer. Review requests with context. Keep your consultation schedule under control.</p>
+
+          <ul class="lp-check-list">
+            <li>
+              <p class="lp-check-title">✓ &nbsp;Publish availability on your terms</p>
+              <p class="lp-check-desc">Add future time slots without overlapping your existing schedule.</p>
+            </li>
+            <li>
+              <p class="lp-check-title">✓ &nbsp;Review before you confirm</p>
+              <p class="lp-check-desc">Approve or cancel a request with the student’s purpose in view.</p>
+            </li>
+            <li>
+              <p class="lp-check-title">✓ &nbsp;Close the loop after each session</p>
+              <p class="lp-check-desc">Mark appointments complete after the scheduled time ends.</p>
+            </li>
+          </ul>
+
+          <div>
+            <a href="{% url 'accounts:register' %}?role=FACULTY" class="lp-btn lp-btn-primary">I’m a faculty member</a>
+          </div>
+        </div>
+
+        <div class="lp-faculty-showcase">
+          <p class="lp-kicker">YOUR TIME, AT A GLANCE</p>
+          <div class="lp-mini-metrics">
+            <div class="lp-mini-metric">
+              <p class="lp-mini-metric-val">03</p>
+              <p class="lp-mini-metric-lbl">Pending requests</p>
+            </div>
+            <div class="lp-mini-metric">
+              <p class="lp-mini-metric-val">04</p>
+              <p class="lp-mini-metric-lbl">Open slots</p>
+            </div>
+          </div>
+
+          <div class="lp-pending-preview">
+            <div class="lp-preview-head">
+              <p class="lp-pending-name">Alex Morgan</p>
+              <span class="pill pill-pending"><span class="pill-dot"></span>Pending</span>
+            </div>
+            <p class="lp-pending-meta">Consultation · Mon, 30 Nov</p>
+            <p class="lp-pending-time">09:00–09:30 AM</p>
+            <p class="lp-pending-purpose">Review my capstone proposal and research scope.</p>
+            <div class="lp-cta-row" aria-hidden="true">
+              <span class="lp-btn lp-btn-primary lp-btn-compact">Approve</span>
+              <span class="lp-btn lp-btn-soft lp-btn-compact">Cancel</span>
+            </div>
+          </div>
+
+          <div class="lp-next-slot-box">
+            <p class="lp-next-slot-lbl">Your next open slot</p>
+            <p class="lp-next-slot-val">30 Nov · 01:00–01:30 PM</p>
+          </div>
+          <p class="lp-caption-kicker">PUBLISH AVAILABILITY. PROTECT YOUR FOCUS.</p>
+        </div>
+      </div>
+    </section>
+
+    {# 7. Status Transparency #}
+    <section class="lp-section lp-status-band">
+      <div class="lp-container lp-split-grid">
+        <div class="lp-benefits-col">
+          <div class="lp-section-head">
+            <p class="lp-showcase-kicker">CLARITY AT EVERY STEP</p>
+            <h2 class="lp-h2 lp-h2-inverse">Know where every<br>request stands.</h2>
+          </div>
+          <p class="lp-status-lead">No wondering whether your message reached the right person. Every appointment has a status—and a story you can follow.</p>
+
+          <ul class="lp-status-list">
+            <li>
+              <span class="pill lp-pill-pending"><span class="pill-dot"></span>Pending</span>
+              <span>Waiting for faculty review.</span>
+            </li>
+            <li>
+              <span class="pill lp-pill-approved"><span class="pill-dot"></span>Approved</span>
+              <span>Your faculty member has confirmed.</span>
+            </li>
+            <li>
+              <span class="pill lp-pill-completed"><span class="pill-dot"></span>Completed</span>
+              <span>The session is finished and marked done.</span>
+            </li>
+            <li>
+              <span class="pill lp-pill-cancelled"><span class="pill-dot"></span>Cancelled</span>
+              <span>Plans changed; the slot is released.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="lp-audit-card">
+          <div class="lp-preview-head">
+            <div>
+              <p class="lp-showcase-kicker">A COMPLETE RECORD</p>
+              <h3 class="lp-audit-title">Status history</h3>
+            </div>
+            <span class="pill lp-pill-completed"><span class="pill-dot"></span>Completed</span>
+          </div>
+
+          <ol class="lp-audit-steps">
+            <li>
+              <span class="lp-audit-num">1</span>
+              <div>
+                <p class="lp-audit-transition">New → Pending</p>
+                <p class="lp-audit-actor">Alex Morgan · Student</p>
+                <p class="lp-audit-when">24 Nov 2026 · 10:12 AM PHT</p>
+              </div>
+            </li>
+            <li>
+              <span class="lp-audit-num">2</span>
+              <div>
+                <p class="lp-audit-transition">Pending → Approved</p>
+                <p class="lp-audit-actor">Dr. Elena Reyes · Faculty</p>
+                <p class="lp-audit-when">24 Nov 2026 · 01:20 PM PHT</p>
+              </div>
+            </li>
+            <li>
+              <span class="lp-audit-num">3</span>
+              <div>
+                <p class="lp-audit-transition">Approved → Completed</p>
+                <p class="lp-audit-actor">Dr. Elena Reyes · Faculty</p>
+                <p class="lp-audit-when">25 Nov 2026 · 03:35 PM PHT</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="lp-audit-promise">What changed. Who changed it. When it happened.</div>
+        </div>
+      </div>
+    </section>
+
+    {# 8. Appointment Types #}
+    <section class="lp-section lp-section-alt">
+      <div class="lp-container lp-stack-40">
+        <div class="lp-section-head">
+          <p class="lp-kicker">WHATEVER BRINGS YOU HERE</p>
+          <h2 class="lp-h2">The right conversation,<br>for the next step.</h2>
+        </div>
+
+        <div class="lp-types-grid">
+          {% for item in appointment_types %}
+            <article class="lp-type-card">
+              <p class="lp-type-num">{{ item.num }}</p>
+              <h3 class="lp-type-title">{{ item.name }}</h3>
+              <p class="lp-type-copy">{{ item.description }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    {# 9. Frequently Asked Questions #}
+    <section id="faqs" class="lp-section lp-section-surface">
+      <div class="lp-container lp-faq-grid">
+        <div class="lp-faq-intro">
+          <p class="lp-kicker">A FEW THINGS BEFORE YOU BOOK</p>
+          <h2 class="lp-h2">Good questions.<br>Clear answers.</h2>
+          <p class="lp-body-lead">A little clarity makes it easier to get started.</p>
+        </div>
+
+        <div class="lp-faq-list">
+          <details class="lp-faq-item" open>
+            <summary class="lp-faq-summary">
+              <span>Who can create an account?</span>
+              <span class="lp-faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="lp-faq-answer">Students and faculty can self-register with their school email and department. Admin accounts are managed separately by authorized university administrators.</p>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary class="lp-faq-summary">
+              <span>When is my appointment confirmed?</span>
+              <span class="lp-faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="lp-faq-answer">Every new booking starts as Pending. Your appointment is confirmed once the faculty member reviews your purpose and approves the request.</p>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary class="lp-faq-summary">
+              <span>Can I cancel an appointment?</span>
+              <span class="lp-faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="lp-faq-answer">Yes. Both students and faculty can cancel a Pending or Approved appointment before it is completed, which automatically releases the time slot.</p>
+          </details>
+
+          <details class="lp-faq-item">
+            <summary class="lp-faq-summary">
+              <span>Where can I see status updates?</span>
+              <span class="lp-faq-toggle" aria-hidden="true"></span>
+            </summary>
+            <p class="lp-faq-answer">Open any appointment from your Dashboard or Appointment History to view its complete timestamped status timeline, including who made each update.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    {# 10. Get Started CTA #}
+    <section class="lp-cta-section">
+      <div class="lp-container">
+        <div class="lp-cta-card">
+          <p class="lp-showcase-kicker">READY TO SCHEDULE?</p>
+          <h2 class="lp-cta-title">Make time for what’s next.</h2>
+          <p class="lp-cta-lead">Bring your questions. Find your faculty. Leave the waiting behind.</p>
+          <div class="lp-cta-row">
+            <a href="{% url 'accounts:register' %}" class="lp-btn lp-btn-cta-white">Create your account</a>
+            <a href="{% url 'accounts:login' %}" class="lp-btn lp-btn-cta-dark">Sign in</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {# 11. Footer #}
+  <footer class="lp-footer">
+    <div class="lp-container lp-stack-34">
+      <div class="lp-footer-top">
+        <div class="lp-footer-brand">
+          <a href="{% url 'landing' %}" class="lp-brand">
+            <img src="{% static 'img/logo-mark-inverse.svg' %}" alt="" class="lp-brand-mark">
+            <span class="lp-brand-name is-inverse">AppointED</span>
+          </a>
+          <p class="lp-footer-tagline">Less waiting. Better connections.<br>A clearer way to meet across your campus.</p>
+        </div>
+
+        <div class="lp-footer-cols">
+          <div class="lp-footer-col">
+            <p class="lp-footer-heading">EXPLORE</p>
+            <a href="#how-it-works">How it works</a>
+            <a href="#for-students">For students</a>
+            <a href="#for-faculty">For faculty</a>
+            <a href="#faqs">FAQs</a>
+          </div>
+          <div class="lp-footer-col">
+            <p class="lp-footer-heading">YOUR ACCOUNT</p>
+            <a href="{% url 'accounts:register' %}">Create account</a>
+            <a href="{% url 'accounts:login' %}">Sign in</a>
+          </div>
+          <div class="lp-footer-col">
+            <p class="lp-footer-heading">ADMINISTRATION</p>
+            <p class="lp-footer-admin-note">Admin access is managed<br>by your university.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-footer-divider"></div>
+
+      <div class="lp-footer-legal">
+        <span>© 2026 AppointED. All rights reserved.</span>
+        <span>Built for campus conversations.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}

@@ -76,7 +76,7 @@
       <div class="stack-12" style="padding-top:6px;">
         <h3 class="font-serif" style="font-size:23px;margin:0;color:var(--ink-heading-sub);">All caught up.</h3>
         <p class="page-subtitle">No pending requests right now. New student requests will appear here for your review.</p>
-        <div><a href="{% url 'scheduling:slot_list' %}" class="btn btn-soft">Manage open slots &nbsp;→</a></div>
+        <div><a href="{% url 'scheduling:slot_list' %}" class="btn btn-soft">Manage open slots</a></div>
       </div>
     {% endif %}
   </section>
@@ -105,13 +105,13 @@
           </article>
         {% endfor %}
         <p class="field-help" style="padding-top:4px;">Complete is available only after a scheduled session ends.</p>
-        <a href="{% url 'scheduling:appointment_list' %}" class="text-link-action">View full appointment history &nbsp;→</a>
+        <a href="{% url 'scheduling:appointment_list' %}" class="text-link-action">View full appointment history</a>
       </div>
     {% else %}
       <div class="stack-12" style="padding-top:6px;">
         <h3 class="font-serif" style="font-size:23px;margin:0;color:var(--ink-heading-sub);">A little breathing room.</h3>
         <p class="page-subtitle">No approved appointments yet. Approved requests or <a href="{% url 'scheduling:slot_create' %}" style="text-decoration:underline;">new time slots</a> will appear here.</p>
-        <div><a href="{% url 'scheduling:appointment_list' %}" class="btn btn-soft">View full history &nbsp;→</a></div>
+        <div><a href="{% url 'scheduling:appointment_list' %}" class="btn btn-soft">View full history</a></div>
       </div>
     {% endif %}
   </section>

@@ -5,13 +5,13 @@
 <div class="auth-shell">
   <aside class="auth-aside">
     <div>
-      <div class="auth-logo-row">
+      <a href="{% url 'landing' %}" class="auth-logo-row">
         <img src="{% static 'img/logo-mark-inverse.svg' %}" alt="" class="auth-logo-mark">
         <div>
           <p class="auth-logo">AppointED</p>
           <p class="auth-logo-sub">CAMPUS CONSULTATIONS</p>
         </div>
-      </div>
+      </a>
     </div>
 
     <div>
@@ -20,11 +20,8 @@
       <p class="auth-lead">Your campus, on the same page. Find the right time to ask questions, get advice, and move forward.</p>
 
       <div class="auth-preview-card">
-        <p class="auth-preview-kicker">YOUR NEXT CONVERSATION</p>
-        <p class="auth-preview-date">Friday, 27 November</p>
-        <p class="auth-preview-time">09:00 – 09:30 AM</p>
-        <div class="auth-preview-divider"></div>
-        <p class="auth-preview-meta">Consultation with Faculty Advisor</p>
+        <p class="auth-preview-kicker">HOW IT WORKS</p>
+        <p class="auth-preview-meta">Three simple steps to schedule a campus consultation</p>
         <div class="auth-steps">
           <div>
             <div class="auth-step-badge">1</div>
@@ -78,15 +75,17 @@
 
       <form method="post" class="stack-16">{% csrf_token %}
         {% for f in form %}{% include "_field.html" %}{% endfor %}
-        <button type="submit" class="btn btn-primary btn-lg">Sign in &nbsp;→</button>
+        <button type="submit" class="btn btn-primary btn-lg">Sign in</button>
       </form>
 
       <p style="text-align:center;font-size:13px;margin-top:22px;color:var(--ink-body);">
         New to AppointED? &nbsp;<a href="{% url 'accounts:register' %}" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;">Create an account</a>
       </p>
     </div>
-
-    <div class="auth-footer-note">© 2026 AppointED &nbsp;·&nbsp; Make every consultation count.</div>
   </main>
+
+  <footer class="auth-footer">
+    <div class="auth-footer-note">© 2026 AppointED &nbsp;·&nbsp; Make every consultation count.</div>
+  </footer>
 </div>
 {% endblock %}

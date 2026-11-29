@@ -21,7 +21,7 @@
   </div>
   <div class="glance-semester">
     <p class="sem-label">CLASSIC DJANGO ADMIN</p>
-    <a href="{% url 'admin:index' %}" class="text-link-action" style="padding:2px 0;">Open /admin/ →</a>
+    <a href="{% url 'admin:index' %}" class="text-link-action" style="padding:2px 0;">Open /admin/</a>
   </div>
 </div>
 
@@ -51,7 +51,7 @@
         <h2 class="section-title">Pending requests</h2>
         <p class="section-sub">{{ pending_count }} awaiting review across campus</p>
       </div>
-      <a href="{% url 'admin_panel:appointment_list' %}?status=PENDING" class="btn btn-soft btn-sm">View all →</a>
+      <a href="{% url 'admin_panel:appointment_list' %}?status=PENDING" class="btn btn-soft btn-sm">View all</a>
     </div>
     {% if pending_queue %}
       <div class="stack-12">
@@ -84,7 +84,7 @@
         <h2 class="section-title">Recent audit activity</h2>
         <p class="section-sub">Latest read-only status transitions</p>
       </div>
-      <a href="{% url 'admin_panel:audit_logs' %}" class="btn btn-soft btn-sm">Full log →</a>
+      <a href="{% url 'admin_panel:audit_logs' %}" class="btn btn-soft btn-sm">Full log</a>
     </div>
     {% if recent_logs %}
       <ol class="timeline-list">

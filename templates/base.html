@@ -14,7 +14,7 @@
       <div class="main-column">
         <header class="topbar">
           <div class="topbar-left">
-            <a href="{% if user.is_authenticated %}{% url 'scheduling:dashboard' %}{% else %}{% url 'accounts:login' %}{% endif %}" class="mobile-brand">
+            <a href="{% if user.is_authenticated %}{% url 'scheduling:dashboard' %}{% else %}{% url 'landing' %}{% endif %}" class="mobile-brand">
               <img src="{% if theme == 'dark' %}{% static 'img/logo-mark-inverse.svg' %}{% else %}{% static 'img/logo-mark.svg' %}{% endif %}" alt="" class="mobile-brand-mark">
               <span>AppointED</span>
             </a>
