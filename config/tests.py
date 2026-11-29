@@ -4,6 +4,9 @@ from django.db import DatabaseError
 from django.test import TestCase
 from django.urls import reverse
 
+from accounts.models import Department, User
+from scheduling.models import AppointmentType
+
 
 class HealthCheckTests(TestCase):
     def test_health_check_returns_small_plain_text_when_database_is_available(self):
@@ -23,3 +26,51 @@ class HealthCheckTests(TestCase):
 
     def test_health_check_is_get_only(self):
         self.assertEqual(self.client.post(reverse("health_check")).status_code, 405)
+
+
+class LandingPageTests(TestCase):
+    def test_anonymous_landing_renders_dynamic_departments_and_types(self):
+        dept = Department.objects.create(name="College of Architecture")
+        atype = AppointmentType.objects.create(type_name="Thesis Defense")
+
+        response = self.client.get(reverse("landing"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Live availability preview")
+        self.assertNotContains(response, "Your next conversation.")
+        self.assertContains(response, dept.name)
+        self.assertContains(response, atype.type_name)
+        self.assertContains(response, f'{reverse("accounts:register")}?role=STUDENT')
+        self.assertContains(response, f'{reverse("accounts:register")}?role=FACULTY')
+
+    def test_authenticated_student_and_faculty_redirect_to_dashboard(self):
+        student = User.objects.create_user("stu@x.com", "S3cure-pass-99", full_name="Student", role=User.Role.STUDENT)
+        self.client.force_login(student)
+        self.assertRedirects(
+            self.client.get(reverse("landing")),
+            reverse("scheduling:dashboard"),
+            fetch_redirect_response=False,
+        )
+
+        faculty = User.objects.create_user("fac@x.com", "S3cure-pass-99", full_name="Faculty", role=User.Role.FACULTY)
+        self.client.force_login(faculty)
+        self.assertRedirects(
+            self.client.get(reverse("landing")),
+            reverse("scheduling:dashboard"),
+            fetch_redirect_response=False,
+        )
+
+    def test_authenticated_admin_redirects_to_admin_panel(self):
+        admin = User.objects.create_superuser("adm@x.com", "S3cure-pass-99", full_name="Admin")
+        self.client.force_login(admin)
+        self.assertRedirects(
+            self.client.get(reverse("landing")),
+            reverse("admin_panel:overview"),
+            fetch_redirect_response=False,
+        )
+
+    def test_landing_theme_toggle_persists_dark_mode(self):
+        r = self.client.post(reverse("set_theme"), {"theme": "dark", "next": "/"})
+        self.assertRedirects(r, "/")
+        landing_resp = self.client.get(reverse("landing"))
+        self.assertContains(landing_resp, 'class="dark"')

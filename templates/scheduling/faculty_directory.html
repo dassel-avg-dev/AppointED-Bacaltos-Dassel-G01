@@ -43,7 +43,7 @@
         {% else %}
           <span class="pill pill-neutral"><span class="pill-dot" aria-hidden="true"></span>No open slots</span>
         {% endif %}
-        <a href="{% url 'scheduling:faculty_slots' r.faculty.pk %}" class="btn btn-primary btn-sm">View schedule →</a>
+        <a href="{% url 'scheduling:faculty_slots' r.faculty.pk %}" class="btn btn-primary btn-sm">View schedule</a>
       </div>
     </article>
   {% empty %}

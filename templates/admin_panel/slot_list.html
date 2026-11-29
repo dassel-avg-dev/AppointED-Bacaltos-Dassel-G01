@@ -81,7 +81,7 @@
           </div>
           <div class="slot-row-actions">
             {% if r.active %}
-              <a href="{% url 'admin_panel:appointment_detail' r.active.pk %}" class="btn btn-soft btn-sm">View appointment →</a>
+              <a href="{% url 'admin_panel:appointment_detail' r.active.pk %}" class="btn btn-soft btn-sm">View appointment</a>
             {% endif %}
             {% if r.deletable %}
               {% if not r.slot.has_started %}

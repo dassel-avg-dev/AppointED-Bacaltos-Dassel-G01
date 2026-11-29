@@ -5,7 +5,59 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
+from accounts.models import Department
+from scheduling.models import AppointmentType
+
 THEME_MAX_AGE = 60 * 60 * 24 * 365
+
+DEFAULT_DEPARTMENTS = [
+    "College of Computer Studies",
+    "College of Engineering",
+    "College of Business",
+    "Registrar",
+    "Guidance Office",
+]
+
+APPOINTMENT_TYPE_DESCRIPTIONS = {
+    "Consultation": "Ask a question, review a project, or get clarity on a lesson.",
+    "Advising": "Talk through your course load, academic plans, or next steps.",
+    "Clearance": "Coordinate the faculty or office review your clearance needs.",
+    "Document Request": "Arrange a conversation about the university documents you need.",
+}
+DEFAULT_APPOINTMENT_TYPE_DESCRIPTION = "Schedule a dedicated campus consultation for this request."
+
+
+@require_GET
+def landing(request):
+    if request.user.is_authenticated:
+        if request.user.is_admin_role:
+            return redirect("admin_panel:overview")
+        return redirect("scheduling:dashboard")
+
+    departments = list(Department.objects.order_by("name").values_list("name", flat=True))
+    if not departments:
+        departments = DEFAULT_DEPARTMENTS
+
+    type_names = list(AppointmentType.objects.order_by("pk").values_list("type_name", flat=True))
+    if not type_names:
+        type_names = list(APPOINTMENT_TYPE_DESCRIPTIONS.keys())
+    appointment_types = [
+        {
+            "num": f"{idx:02d}",
+            "name": name,
+            "description": APPOINTMENT_TYPE_DESCRIPTIONS.get(name, DEFAULT_APPOINTMENT_TYPE_DESCRIPTION),
+        }
+        for idx, name in enumerate(type_names, start=1)
+    ]
+
+    return render(
+        request,
+        "landing.html",
+        {
+            "departments": departments,
+            "appointment_types": appointment_types,
+        },
+    )
 
 
 @require_GET

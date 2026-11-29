@@ -5,13 +5,13 @@
 <div class="auth-shell">
   <aside class="auth-aside">
     <div>
-      <div class="auth-logo-row">
+      <a href="{% url 'landing' %}" class="auth-logo-row">
         <img src="{% static 'img/logo-mark-inverse.svg' %}" alt="" class="auth-logo-mark">
         <div>
           <p class="auth-logo">AppointED</p>
           <p class="auth-logo-sub">CAMPUS CONSULTATIONS</p>
         </div>
-      </div>
+      </a>
     </div>
 
     <div>
@@ -20,11 +20,8 @@
       <p class="auth-lead">Your campus, on the same page. Join as a Student to book open hours, or Faculty to publish availability.</p>
 
       <div class="auth-preview-card">
-        <p class="auth-preview-kicker">YOUR NEXT CONVERSATION</p>
-        <p class="auth-preview-date">Friday, 27 November</p>
-        <p class="auth-preview-time">09:00 – 09:30 AM</p>
-        <div class="auth-preview-divider"></div>
-        <p class="auth-preview-meta">Built for clarity from request to completion</p>
+        <p class="auth-preview-kicker">HOW IT WORKS</p>
+        <p class="auth-preview-meta">Three simple steps to schedule a campus consultation</p>
         <div class="auth-steps">
           <div>
             <div class="auth-step-badge">1</div>
@@ -100,7 +97,7 @@
             {% include "_field.html" %}
           {% endif %}
         {% endfor %}
-        <button type="submit" class="btn btn-primary btn-lg">Create account &nbsp;→</button>
+        <button type="submit" class="btn btn-primary btn-lg">Create account</button>
       </form>
 
       <p style="text-align:center;font-size:13px;margin-top:20px;color:var(--ink-body);">
@@ -110,8 +107,10 @@
         Student &amp; Faculty self-registration only. Admin accounts are managed separately.
       </p>
     </div>
-
-    <div class="auth-footer-note">© 2026 AppointED &nbsp;·&nbsp; Make every consultation count.</div>
   </main>
+
+  <footer class="auth-footer">
+    <div class="auth-footer-note">© 2026 AppointED &nbsp;·&nbsp; Make every consultation count.</div>
+  </footer>
 </div>
 {% endblock %}

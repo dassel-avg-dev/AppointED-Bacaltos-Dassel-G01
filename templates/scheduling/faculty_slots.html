@@ -35,7 +35,7 @@
               <span class="pill pill-open"><span class="pill-dot" aria-hidden="true"></span>Open</span>
             </div>
             <div class="slot-row-actions">
-              <a href="{% url 'scheduling:book' s.pk %}" class="btn btn-primary btn-sm">Book this slot →</a>
+              <a href="{% url 'scheduling:book' s.pk %}" class="btn btn-primary btn-sm">Book this slot</a>
             </div>
           </article>
         {% endfor %}
@@ -47,7 +47,7 @@
     <p class="page-kicker">NO OPEN SLOTS</p>
     <h2 class="font-serif" style="font-size:36px;line-height:1.25;margin:0;">A little patience.<br>The right time will come.</h2>
     <p class="page-subtitle" style="font-size:14px;">{{ faculty.full_name }} currently has no open consultation hours. Check back later or browse another faculty member’s schedule.</p>
-    <div><a href="{% url 'scheduling:faculty_directory' %}" class="btn btn-primary">Browse other faculty &nbsp;→</a></div>
+    <div><a href="{% url 'scheduling:faculty_directory' %}" class="btn btn-primary">Browse other faculty</a></div>
   </section>
 
   <div class="card-tint stack-12">

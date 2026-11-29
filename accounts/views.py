@@ -10,7 +10,12 @@ from .forms import EmailAuthenticationForm, ProfileForm, RegistrationForm
 def register(request):
     if request.user.is_authenticated:
         return redirect("scheduling:dashboard")
-    form = RegistrationForm(request.POST or None)
+    initial = {}
+    if request.method == "GET":
+        role_param = (request.GET.get("role") or "").strip().upper()
+        if role_param in ("STUDENT", "FACULTY"):
+            initial["role"] = role_param
+    form = RegistrationForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         user = form.save()
         login(request, user)
