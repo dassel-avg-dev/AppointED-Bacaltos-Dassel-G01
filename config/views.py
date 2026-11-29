@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -12,7 +13,14 @@ def set_theme(request):
     if not (nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()})):
         nxt = "/"
     response = redirect(nxt)
-    response.set_cookie("theme", chosen, max_age=THEME_MAX_AGE, samesite="Lax")
+    response.set_cookie(
+        "theme",
+        chosen,
+        max_age=THEME_MAX_AGE,
+        samesite="Lax",
+        httponly=True,
+        secure=settings.SESSION_COOKIE_SECURE,
+    )
     return response
 
 
