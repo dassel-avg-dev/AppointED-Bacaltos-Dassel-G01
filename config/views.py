@@ -34,11 +34,17 @@ def landing(request):
             return redirect("admin_panel:overview")
         return redirect("scheduling:dashboard")
 
-    departments = list(Department.objects.order_by("name").values_list("name", flat=True))
+    try:
+        departments = list(Department.objects.order_by("name").values_list("name", flat=True))
+    except DatabaseError:
+        departments = []
     if not departments:
         departments = DEFAULT_DEPARTMENTS
 
-    type_names = list(AppointmentType.objects.order_by("pk").values_list("type_name", flat=True))
+    try:
+        type_names = list(AppointmentType.objects.order_by("pk").values_list("type_name", flat=True))
+    except DatabaseError:
+        type_names = []
     if not type_names:
         type_names = list(APPOINTMENT_TYPE_DESCRIPTIONS.keys())
     appointment_types = [
@@ -66,8 +72,11 @@ def health_check(request):
         with connection.cursor() as cursor:
             cursor.execute("SELECT 1")
     except DatabaseError:
-        return HttpResponse("unavailable", status=503, content_type="text/plain")
-    return HttpResponse("ok", content_type="text/plain")
+        response = HttpResponse("unavailable", status=503, content_type="text/plain")
+    else:
+        response = HttpResponse("ok", content_type="text/plain")
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 @require_POST

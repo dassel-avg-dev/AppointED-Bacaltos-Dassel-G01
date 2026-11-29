@@ -1,7 +1,8 @@
 from unittest.mock import patch
 
+from django.conf import settings
 from django.db import DatabaseError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from accounts.models import Department, User
@@ -15,6 +16,7 @@ class HealthCheckTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content, b"ok")
         self.assertEqual(response["Content-Type"], "text/plain")
+        self.assertEqual(response["Cache-Control"], "no-store")
 
     @patch("config.views.connection.cursor", side_effect=DatabaseError("database unavailable"))
     def test_health_check_returns_503_when_database_is_unavailable(self, _cursor):
@@ -23,9 +25,19 @@ class HealthCheckTests(TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.content, b"unavailable")
         self.assertEqual(response["Content-Type"], "text/plain")
+        self.assertEqual(response["Cache-Control"], "no-store")
 
     def test_health_check_is_get_only(self):
         self.assertEqual(self.client.post(reverse("health_check")).status_code, 405)
+
+    @override_settings(SECURE_SSL_REDIRECT=True)
+    def test_health_check_exempt_from_ssl_redirect(self):
+        response = self.client.get(reverse("health_check"))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"ok")
+
+    def test_csrf_cookie_httponly_enabled(self):
+        self.assertTrue(settings.CSRF_COOKIE_HTTPONLY)
 
 
 class LandingPageTests(TestCase):
@@ -74,3 +86,18 @@ class LandingPageTests(TestCase):
         self.assertRedirects(r, "/")
         landing_resp = self.client.get(reverse("landing"))
         self.assertContains(landing_resp, 'class="dark"')
+
+    @patch("config.views.Department.objects.order_by", side_effect=DatabaseError("db down"))
+    @patch("config.views.AppointmentType.objects.order_by", side_effect=DatabaseError("db down"))
+    def test_landing_falls_back_when_database_unavailable(self, _types, _depts):
+        response = self.client.get(reverse("landing"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "College of Computer Studies")
+        self.assertContains(response, "Consultation")
+
+    @override_settings(DEBUG=False, ALLOWED_HOSTS=["testserver"])
+    def test_anonymous_404_links_to_landing(self):
+        response = self.client.get("/does-not-exist-404/")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Back to home", status_code=404)
+        self.assertContains(response, 'href="/"', status_code=404)
