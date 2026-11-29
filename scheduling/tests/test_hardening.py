@@ -271,3 +271,22 @@ class CoreHardeningTests(TestCase):
         with patch.object(TimeSlot, "save", side_effect=IntegrityError("duplicate")):
             with self.assertRaises(BusinessRuleError):
                 services.create_slot(self.f, self._future_date(5), datetime.time(9, 0), datetime.time(10, 0))
+
+    # ---- 7. Security headers & cookie hardening ----
+    def test_security_headers_present_on_responses(self):
+        r_login = self.client.get(reverse("accounts:login"))
+        self.assertEqual(r_login["X-Frame-Options"], "DENY")
+        self.assertEqual(r_login["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(r_login["Referrer-Policy"], "same-origin")
+
+        self.client.force_login(self.s)
+        r_dash = self.client.get(reverse("scheduling:dashboard"))
+        self.assertEqual(r_dash["X-Frame-Options"], "DENY")
+        self.assertEqual(r_dash["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(r_dash["Referrer-Policy"], "same-origin")
+
+    def test_theme_cookie_sets_httponly_and_samesite(self):
+        r = self.client.post(reverse("set_theme"), {"theme": "dark", "next": "/accounts/login/"})
+        self.assertRedirects(r, "/accounts/login/")
+        self.assertTrue(r.cookies["theme"]["httponly"])
+        self.assertEqual(r.cookies["theme"]["samesite"], "Lax")
