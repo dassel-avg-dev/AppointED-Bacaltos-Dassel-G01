@@ -8,3 +8,5 @@ context/
 db.sqlite3
 staticfiles/
 *.docx
+
+supabase/
