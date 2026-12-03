@@ -14,7 +14,7 @@ class AdminPanelTests(TestCase):
     def setUp(self):
         self.f, self.f2, self.s, self.s2 = make_users()
         self.admin = User.objects.create_superuser(
-            "paneladmin@x.com", "pw123456", full_name="Panel Admin"
+            "paneladmin@university.edu", "pw123456", full_name="Panel Admin"
         )
         self.t = AppointmentType.objects.first()
 
@@ -208,7 +208,7 @@ class AdminPanelTests(TestCase):
         r_edit = self.client.post(
             reverse("admin_panel:user_edit", args=[self.s.pk]),
             {
-                "email": self.s.email,
+                "email": "student@university.edu",
                 "full_name": self.s.full_name,
                 "role": self.s.role,
                 "department": "",
@@ -268,3 +268,61 @@ class AdminPanelTests(TestCase):
         self.assertEqual(r_type.status_code, 200)
         self.assertContains(r_type, "already exists")
         self.assertEqual(AppointmentType.objects.count(), type_count)
+
+    def test_admin_user_form_campus_email_validation_and_demo_exception(self):
+        dept = Department.objects.first()
+        self.client.force_login(self.admin)
+
+        # Accepts .edu and .uni domains (including .edu.ph and .uni.edu)
+        for idx, email in enumerate(
+            ("u1@school.edu", "u2@campus.uni", "u3@state.edu.ph", "u4@my.uni.edu")
+        ):
+            r = self.client.post(
+                reverse("admin_panel:user_create"),
+                {
+                    "email": email,
+                    "full_name": f"Campus User {idx}",
+                    "role": User.Role.STUDENT,
+                    "department": dept.pk,
+                    "is_active": "on",
+                    "new_password": "StrongPassword99!",
+                },
+            )
+            self.assertRedirects(r, reverse("admin_panel:user_list"))
+            self.assertTrue(User.objects.filter(email=email).exists(), email)
+
+        # Rejects non-campus, spoofed, and new @demo.test emails
+        for bad_email in ("bad@gmail.com", "bad@x.com", "john.edu@gmail.com", "new@demo.test"):
+            r = self.client.post(
+                reverse("admin_panel:user_create"),
+                {
+                    "email": bad_email,
+                    "full_name": "Bad Email User",
+                    "role": User.Role.STUDENT,
+                    "department": dept.pk,
+                    "is_active": "on",
+                    "new_password": "StrongPassword99!",
+                },
+            )
+            self.assertEqual(r.status_code, 200, bad_email)
+            self.assertContains(r, "valid campus email")
+            self.assertFalse(User.objects.filter(email=bad_email).exists(), bad_email)
+
+        # Unchanged @demo.test remains allowed when editing an existing @demo.test user
+        demo_user = User.objects.create_user(
+            "existing@demo.test", "StrongPassword99!", full_name="Demo User", department=dept
+        )
+        r_edit = self.client.post(
+            reverse("admin_panel:user_edit", args=[demo_user.pk]),
+            {
+                "email": "existing@demo.test",
+                "full_name": "Demo User Renamed",
+                "role": demo_user.role,
+                "department": dept.pk,
+                "is_active": "on",
+                "new_password": "",
+            },
+        )
+        self.assertRedirects(r_edit, reverse("admin_panel:user_list"))
+        demo_user.refresh_from_db()
+        self.assertEqual(demo_user.full_name, "Demo User Renamed")

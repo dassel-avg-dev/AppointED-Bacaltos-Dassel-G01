@@ -11,7 +11,7 @@ class AccountTests(TestCase):
 
     def _reg(self, **over):
         data = {
-            "email": "a@x.com", "full_name": "A", "role": "STUDENT", "department": self.dept.pk,
+            "email": "a@school.edu", "full_name": "A", "role": "STUDENT", "department": self.dept.pk,
             "password1": "S3cure-pass-99", "password2": "S3cure-pass-99",
         }
         data.update(over)
@@ -20,14 +20,14 @@ class AccountTests(TestCase):
     def test_register_student_and_faculty(self):
         self._reg()
         self.client.logout()
-        self._reg(email="f@x.com", role="FACULTY")
-        self.assertEqual(User.objects.get(email="a@x.com").role, "STUDENT")
-        self.assertEqual(User.objects.get(email="f@x.com").role, "FACULTY")
+        self._reg(email="f@school.edu", role="FACULTY")
+        self.assertEqual(User.objects.get(email="a@school.edu").role, "STUDENT")
+        self.assertEqual(User.objects.get(email="f@school.edu").role, "FACULTY")
 
     def test_cannot_register_admin(self):
         r = self._reg(role="ADMIN")
         self.assertEqual(r.status_code, 200)
-        self.assertFalse(User.objects.filter(email="a@x.com").exists())
+        self.assertFalse(User.objects.filter(email="a@school.edu").exists())
 
     def test_duplicate_email_rejected(self):  # BR-01
         User.objects.create_user("a@x.com", "pw", full_name="A")
@@ -42,7 +42,7 @@ class AccountTests(TestCase):
         r = self.client.post(
             reverse("accounts:register"),
             {
-                "email": "a@x.com", "full_name": "A", "role": "STUDENT",
+                "email": "a@school.edu", "full_name": "A", "role": "STUDENT",
                 "department": self.dept.pk,
                 "password1": "S3cure-pass-99", "password2": "S3cure-pass-99",
             },
@@ -79,32 +79,32 @@ class AccountTests(TestCase):
 
     def test_user_can_view_and_update_own_profile(self):
         user = User.objects.create_user(
-            "a@x.com", "pw", full_name="A", department=self.dept
+            "a@school.edu", "pw", full_name="A", department=self.dept
         )
-        other = User.objects.create_user("b@x.com", "pw", full_name="B")
+        other = User.objects.create_user("b@school.edu", "pw", full_name="B")
         self.client.force_login(user)
         self.assertContains(self.client.get(reverse("accounts:profile")), "My Profile")
         r = self.client.post(
             reverse("accounts:profile"),
-            {"email": "updated@x.com", "full_name": "Updated Name", "department": ""},
+            {"email": "updated@school.edu", "full_name": "Updated Name", "department": ""},
         )
         self.assertRedirects(r, reverse("accounts:profile"))
         user.refresh_from_db()
         other.refresh_from_db()
-        self.assertEqual((user.email, user.full_name), ("updated@x.com", "Updated Name"))
-        self.assertEqual(other.email, "b@x.com")
+        self.assertEqual((user.email, user.full_name), ("updated@school.edu", "Updated Name"))
+        self.assertEqual(other.email, "b@school.edu")
 
     def test_profile_rejects_duplicate_email(self):
-        user = User.objects.create_user("a@x.com", "pw", full_name="A")
-        User.objects.create_user("b@x.com", "pw", full_name="B")
+        user = User.objects.create_user("a@school.edu", "pw", full_name="A")
+        User.objects.create_user("b@school.edu", "pw", full_name="B")
         self.client.force_login(user)
         r = self.client.post(
             reverse("accounts:profile"),
-            {"email": "b@x.com", "full_name": "Changed", "department": ""},
+            {"email": "b@school.edu", "full_name": "Changed", "department": ""},
         )
         self.assertEqual(r.status_code, 200)
         user.refresh_from_db()
-        self.assertEqual((user.email, user.full_name), ("a@x.com", "A"))
+        self.assertEqual((user.email, user.full_name), ("a@school.edu", "A"))
 
     def test_superuser_is_admin_with_admin_access(self):
         u = User.objects.create_superuser("root@x.com", "pw", full_name="Root")
@@ -114,22 +114,22 @@ class AccountTests(TestCase):
         self.assertEqual(self.client.get("/admin/").status_code, 200)
 
     def test_registration_and_profile_reject_case_insensitive_duplicate_email(self):
-        User.objects.create_user("alice@x.com", "S3cure-pass-99", full_name="Alice")
-        r_reg = self._reg(email="ALICE@X.COM")
+        User.objects.create_user("alice@school.edu", "S3cure-pass-99", full_name="Alice")
+        r_reg = self._reg(email="ALICE@SCHOOL.EDU")
         self.assertEqual(r_reg.status_code, 200)
         self.assertContains(r_reg, "An account with this email already exists.")
-        self.assertEqual(User.objects.filter(email__iexact="alice@x.com").count(), 1)
+        self.assertEqual(User.objects.filter(email__iexact="alice@school.edu").count(), 1)
 
-        bob = User.objects.create_user("bob@x.com", "S3cure-pass-99", full_name="Bob")
+        bob = User.objects.create_user("bob@school.edu", "S3cure-pass-99", full_name="Bob")
         self.client.force_login(bob)
         r_prof = self.client.post(
             reverse("accounts:profile"),
-            {"email": "ALICE@X.COM", "full_name": "Bob", "department": ""},
+            {"email": "ALICE@SCHOOL.EDU", "full_name": "Bob", "department": ""},
         )
         self.assertEqual(r_prof.status_code, 200)
         self.assertContains(r_prof, "An account with this email already exists.")
         bob.refresh_from_db()
-        self.assertEqual(bob.email, "bob@x.com")
+        self.assertEqual(bob.email, "bob@school.edu")
 
     def test_login_normalizes_email_case(self):
         User.objects.create_user("alice@x.com", "S3cure-pass-99", full_name="Alice")
@@ -181,3 +181,49 @@ class AccountTests(TestCase):
         self.assertContains(r_fac, 'value="FACULTY" class="sr-only"\n                      checked')
         r_stu = self.client.get(f"{reverse('accounts:register')}?role=STUDENT")
         self.assertContains(r_stu, 'value="STUDENT" class="sr-only"\n                      checked')
+
+    def test_registration_accepts_edu_and_uni_domains(self):
+        for idx, email in enumerate(
+            ("student@school.edu", "prof@campus.uni", "ana@state.edu.ph", "dean@my.uni.edu")
+        ):
+            self.client.logout()
+            r = self._reg(email=email, full_name=f"User {idx}")
+            self.assertEqual(r.status_code, 302, email)
+            self.assertTrue(User.objects.filter(email=email).exists(), email)
+
+    def test_registration_and_profile_reject_non_campus_and_spoofed_emails(self):
+        bad_emails = ("user@gmail.com", "user@x.com", "john.edu@gmail.com", "newuser@demo.test")
+        for email in bad_emails:
+            r = self._reg(email=email)
+            self.assertEqual(r.status_code, 200, email)
+            self.assertContains(r, "valid campus email")
+            self.assertFalse(User.objects.filter(email=email).exists(), email)
+
+        user = User.objects.create_user("valid@school.edu", "pw", full_name="Valid", department=self.dept)
+        self.client.force_login(user)
+        for email in bad_emails:
+            r = self.client.post(
+                reverse("accounts:profile"),
+                {"email": email, "full_name": "Valid", "department": self.dept.pk},
+            )
+            self.assertEqual(r.status_code, 200, email)
+            self.assertContains(r, "valid campus email")
+            user.refresh_from_db()
+            self.assertEqual(user.email, "valid@school.edu")
+
+    def test_profile_allows_unchanged_demo_email_and_rejects_new_demo_registration(self):
+        r_reg = self._reg(email="new@demo.test")
+        self.assertEqual(r_reg.status_code, 200)
+        self.assertFalse(User.objects.filter(email="new@demo.test").exists())
+
+        demo_user = User.objects.create_user(
+            "demo_student@demo.test", "pw", full_name="Demo Student", department=self.dept
+        )
+        self.client.force_login(demo_user)
+        r_prof = self.client.post(
+            reverse("accounts:profile"),
+            {"email": "demo_student@demo.test", "full_name": "Demo Updated", "department": self.dept.pk},
+        )
+        self.assertRedirects(r_prof, reverse("accounts:profile"))
+        demo_user.refresh_from_db()
+        self.assertEqual(demo_user.full_name, "Demo Updated")
