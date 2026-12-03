@@ -2,15 +2,33 @@
 
 Django faculty–student appointment scheduling system.
 
+- **Live Deployment**: [https://appointed.onrender.com](https://appointed.onrender.com)
+- **GitHub Repository**: [https://github.com/dassel-avg-dev/AppointED-Bacaltos-Dassel-G01](https://github.com/dassel-avg-dev/AppointED-Bacaltos-Dassel-G01)
+- **Software Requirements Specification (SRS)**: `docs/AppointED-Bacaltos-Dassel-G01-SRS.pdf`
+
 ## Features
 
 - **Accounts & Roles (`STUDENT`, `FACULTY`, `ADMIN`)**: Email-based login, registration with role and department selection, self-service profile editing, and custom Admin Panel (`/panel/`) plus classic Django Admin (`/admin/`) for administrators.
+- **Campus Email Guardrail**: New registrations, profile edits, and admin user creation/updates require `.edu` or `.uni` campus email domains (e.g., `.edu`, `.edu.ph`, `.uni.edu`). Pre-provisioned `@demo.test` seeded accounts remain valid for login and unchanged profile edits.
 - **Faculty Slot Management**: Create, edit, and delete future non-overlapping time slots; approve, cancel, or complete appointments (completion allowed after the slot ends).
 - **Student Booking**: Search and filter faculty by department in the Faculty Directory, view open slot counts, and book available slots with an appointment type and purpose.
 - **History & Status Timeline**: Filterable appointment history (by status, type, and search query) and a detail view displaying the full status change log.
+- **Database Resilience**: Automatic Supabase/PostgreSQL to local SQLite (`db.sqlite3`) fallback when `DATABASE_URL` / `DB_*` is missing, invalid, or unreachable locally (disabled on Render where `RENDER` or `RENDER_EXTERNAL_HOSTNAME` is set).
 - **UI**: Dedicated light/dark design system (`static/css/appointed.css`) with progressive jQuery 3.7.1 CDN enhancements and pure-CSS fallbacks.
 
-## Setup
+## Demo & Test Accounts
+
+Seeded demo accounts (created via `python manage.py seed_demo`) use password `demo12345`:
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Admin | `admin@demo.test` | `demo12345` |
+| Faculty | `santos@demo.test` | `demo12345` |
+| Student | `student1@demo.test` | `demo12345` |
+
+> **Note**: `@demo.test` accounts are pre-provisioned for demo/testing. New account registrations and email edits require a `.edu` or `.uni` campus email domain.
+
+## Setup (Local)
 
 ```powershell
 python -m venv venv
@@ -22,9 +40,9 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-### Demo Data (Local SQLite)
+### Demo Data
 
-Populate sample admin, faculty, student accounts, time slots, and appointments (password `demo12345`):
+Populate sample admin, faculty, student accounts, departments, appointment types, time slots, and appointments (password `demo12345`):
 
 ```powershell
 python manage.py seed_demo
@@ -32,28 +50,26 @@ python manage.py seed_demo
 
 ## Tests
 
-Run the full Django test suite (`accounts`, `scheduling`, and `admin_panel`, including core feature and hardening tests):
+Run the full Django test suite (105 tests across `accounts`, `scheduling`, `admin_panel`, and `config` database resolution). To force local SQLite in PowerShell without touching `.env`:
 
 ```powershell
-python manage.py test
+$env:DATABASE_URL="sqlite:///db.sqlite3"
+.\venv\Scripts\python.exe manage.py test
 ```
 
-Run with verbose output:
+Run with verbose output or target a specific module:
 
 ```powershell
-python manage.py test -v 2
-```
-
-Run a specific test module (e.g., core hardening or admin panel tests):
-
-```powershell
-python manage.py test scheduling.tests.test_hardening
-python manage.py test admin_panel.tests.test_admin_panel
+.\venv\Scripts\python.exe manage.py test -v 2
+.\venv\Scripts\python.exe manage.py test scheduling.tests.test_hardening
+.\venv\Scripts\python.exe manage.py test admin_panel.tests.test_admin_panel
 ```
 
 ## Deployment (Supabase + Render)
 
-1. **Database (Supabase)**: Copy the **Session pooler** URI (port `5432`, ending in `?sslmode=require`; do not use the Transaction pooler on port `6543` for migrations).
-2. **Web Service (Render)**: Create a **Blueprint** from this repository using `render.yaml` (runs `collectstatic`, `migrate`, and `gunicorn config.wsgi:application`).
-3. **Environment variables**: Set `DATABASE_URL` in Render; `SECRET_KEY` is generated automatically, and `DEBUG=False` + `SECURE_HTTPS=True` enable SSL redirect, `Secure` cookies, HSTS, and proxy SSL detection.
-4. **Static files & Admin**: Static assets (`static/css/appointed.css`, admin CSS, SVG logos) are served by WhiteNoise. Create the initial admin account via Render Shell (`python manage.py createsuperuser`).
+1. **Database (Supabase)**: In Supabase **Connect**, copy the **Session pooler** URI (port `5432`, ending in `?sslmode=require`; do not use the Transaction pooler on port `6543` for Django migrations).
+2. **Web Service (Render)**: Create a **Blueprint** from this repository using `render.yaml` (`PYTHON_VERSION=3.12.8`, health check `/health/`):
+   - **Build command**: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+   - **Start command**: `python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT`
+3. **Environment Variables**: Set `DATABASE_URL` in the Render dashboard. `render.yaml` auto-generates `SECRET_KEY` and sets `DEBUG=False` and `SECURE_HTTPS=True` (enabling SSL redirect, `Secure` cookies, HSTS, and proxy SSL detection).
+4. **Static Files & Data**: Static assets (`static/css/appointed.css`, admin CSS, SVG logos) are served by WhiteNoise. Provision the initial admin or demo data against Supabase using `python manage.py createsuperuser` or `python manage.py seed_demo`.
