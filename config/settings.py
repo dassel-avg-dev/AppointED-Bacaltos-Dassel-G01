@@ -3,8 +3,9 @@
 import os
 from pathlib import Path
 
-import dj_database_url
 from dotenv import load_dotenv
+
+from .db import resolve_database_config
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
@@ -72,14 +73,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Supabase Postgres via DATABASE_URL; falls back to local SQLite when unset.
-DATABASES = {
-    "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-        conn_health_checks=True,
-    )
-}
+# Supabase Postgres via DATABASE_URL or DB_* env vars; falls back to local SQLite when unset or unreachable locally.
+DATABASES = {"default": resolve_database_config(BASE_DIR)}
 
 AUTH_USER_MODEL = "accounts.User"
 LOGIN_URL = "accounts:login"

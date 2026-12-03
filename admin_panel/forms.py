@@ -4,7 +4,7 @@ from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 
-from accounts.forms import TailwindFormMixin
+from accounts.forms import TailwindFormMixin, validate_campus_email
 from accounts.models import Department, User
 from scheduling.models import AppointmentType
 
@@ -25,9 +25,11 @@ class AdminUserForm(TailwindFormMixin, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["is_active"].widget.attrs.pop("class", None)
         self.fields["department"].required = False
+        self.fields["email"].help_text = "Use a campus email (.edu or .uni)."
 
     def clean_email(self):
-        email = self.cleaned_data["email"].strip().lower()
+        existing_email = self.instance.email if self.instance and self.instance.pk else None
+        email = validate_campus_email(self.cleaned_data["email"], existing_email=existing_email)
         qs = User.objects.filter(email__iexact=email)
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
