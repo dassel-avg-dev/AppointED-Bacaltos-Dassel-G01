@@ -1,8 +1,10 @@
 """Django settings for the AppointED project."""
 
 import os
+import sys
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 from .db import resolve_database_config
@@ -12,11 +14,30 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def _env_bool(name, default=False):
-    return os.environ.get(name, str(default)).strip().lower() in ("true", "1", "yes")
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    return raw.strip().lower() in ("true", "1", "yes")
 
 
-SECRET_KEY = os.environ.get("SECRET_KEY", "dev-insecure-key-change-me")
+_IS_TESTING = "test" in sys.argv
+_INSECURE_SECRET_PREFIXES = ("django-insecure", "dev-insecure")
+
+
+def _validate_secret_key(secret_key, debug, is_testing=False):
+    key = (secret_key or "").strip()
+    is_placeholder = (
+        not key
+        or key == "change-me"
+        or key.startswith(_INSECURE_SECRET_PREFIXES)
+    )
+    if not debug and not is_testing and is_placeholder:
+        raise ImproperlyConfigured("Set a real SECRET_KEY when DEBUG is off.")
+
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-local-dev-only")
 DEBUG = _env_bool("DEBUG", default=False)
+_validate_secret_key(SECRET_KEY, DEBUG, is_testing=_IS_TESTING)
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
 RENDER_EXTERNAL_HOSTNAME = os.environ.get("RENDER_EXTERNAL_HOSTNAME", "").strip()
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
@@ -111,14 +132,14 @@ SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
 
-# HTTPS-only flags controlled via .env (set SECURE_HTTPS=True behind HTTPS in production)
-SECURE_HTTPS = _env_bool("SECURE_HTTPS", default=False)
+# HTTPS-only flags (auto-enabled when DEBUG=False outside tests; override via env if needed)
+SECURE_HTTPS = _env_bool("SECURE_HTTPS", default=(not DEBUG and not _IS_TESTING))
 SECURE_SSL_REDIRECT = _env_bool("SECURE_SSL_REDIRECT", default=SECURE_HTTPS)
 SECURE_REDIRECT_EXEMPT = [r"^health/$"]
 SESSION_COOKIE_SECURE = _env_bool("SESSION_COOKIE_SECURE", default=SECURE_HTTPS)
 CSRF_COOKIE_SECURE = _env_bool("CSRF_COOKIE_SECURE", default=SECURE_HTTPS)
-SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "31536000" if SECURE_HTTPS else "0"))
-SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=SECURE_HTTPS)
+SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "0"))
+SECURE_HSTS_INCLUDE_SUBDOMAINS = _env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS", default=False)
 SECURE_HSTS_PRELOAD = _env_bool("SECURE_HSTS_PRELOAD", default=False)
 if SECURE_HTTPS:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

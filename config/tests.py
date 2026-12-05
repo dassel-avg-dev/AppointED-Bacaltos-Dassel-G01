@@ -1,10 +1,15 @@
 import io
+import os
+import subprocess
+import sys
 from contextlib import redirect_stderr
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
 from django.test import SimpleTestCase
 
 from config.db import resolve_database_config
+from config.settings import _validate_secret_key
 
 
 class ResolveDatabaseConfigTests(SimpleTestCase):
@@ -82,3 +87,68 @@ class ResolveDatabaseConfigTests(SimpleTestCase):
                 env={"RENDER": "1", "DATABASE_URL": "://not-a-valid-url"},
                 probe_postgres=failing_probe,
             )
+
+
+class ProductionSettingsTests(SimpleTestCase):
+    def test_placeholder_secret_key_raises_when_debug_off_outside_tests(self):
+        for bad_key in ("", "change-me", "django-insecure-local-dev-only", "dev-insecure-key-change-me"):
+            with self.subTest(bad_key=bad_key), self.assertRaises(ImproperlyConfigured):
+                _validate_secret_key(bad_key, debug=False, is_testing=False)
+
+    def test_secret_key_allows_placeholders_in_debug_or_test_and_real_key_in_prod(self):
+        _validate_secret_key("django-insecure-local-dev-only", debug=True, is_testing=False)
+        _validate_secret_key("django-insecure-local-dev-only", debug=False, is_testing=True)
+        _validate_secret_key("a-very-long-random-production-secret-key-value-1234567890", debug=False, is_testing=False)
+
+    def test_subprocess_check_fails_when_debug_off_and_secret_key_placeholder(self):
+        env = os.environ.copy()
+        env.update(
+            {
+                "DEBUG": "False",
+                "SECRET_KEY": "django-insecure-local-dev-only",
+                "DATABASE_URL": "sqlite:///db.sqlite3",
+            }
+        )
+        proc = subprocess.run(
+            [sys.executable, "manage.py", "check"],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("Set a real SECRET_KEY when DEBUG is off.", proc.stderr + proc.stdout)
+
+    def test_subprocess_https_defaults_enabled_and_hsts_zero_when_debug_off(self):
+        env = os.environ.copy()
+        env.update(
+            {
+                "DEBUG": "False",
+                "SECRET_KEY": "prod-strong-random-secret-key-0123456789abcdef0123456789abcdef",
+                "DATABASE_URL": "sqlite:///db.sqlite3",
+                "SECURE_HTTPS": "",
+                "SECURE_HSTS_SECONDS": "0",
+            }
+        )
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import os, django; "
+                    "os.environ['DJANGO_SETTINGS_MODULE']='config.settings'; "
+                    "django.setup(); "
+                    "from django.conf import settings; "
+                    "print(settings.SECURE_HTTPS, settings.SECURE_SSL_REDIRECT, "
+                    "settings.SESSION_COOKIE_SECURE, settings.CSRF_COOKIE_SECURE, "
+                    "settings.SECURE_HSTS_SECONDS, settings.SECURE_PROXY_SSL_HEADER)"
+                ),
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertEqual(
+            proc.stdout.strip(),
+            "True True True True 0 ('HTTP_X_FORWARDED_PROTO', 'https')",
+        )
